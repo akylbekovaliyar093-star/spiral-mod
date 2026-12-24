@@ -88,7 +88,7 @@ public final class SpiralChunkGenerator extends ChunkGenerator {
                         state = Blocks.STONE.defaultBlockState();
                     }
                     pos.set(worldX, y, worldZ);
-                    chunk.setBlockState(pos, state, false);
+                    chunk.setBlockState(pos, state, 0);
                 }
             }
         }
@@ -132,7 +132,7 @@ public final class SpiralChunkGenerator extends ChunkGenerator {
 
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState randomState) {
-        int minY = level.getMinBuildHeight();
+        int minY = level.getMinY();
         BlockState[] states = new BlockState[level.getHeight()];
         for (int i = 0; i < states.length; i++) {
             states[i] = Blocks.AIR.defaultBlockState();
