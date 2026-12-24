@@ -3,8 +3,8 @@
     "minecraft:overworld": {
       "type": "minecraft:overworld",
       "generator": {
-        "type": "minecraft:noise",
-        "settings": "minecraft:overworld",
+        "type": "spiralworld:spiral",
+        "spiral_type": "rings",
         "biome_source": {
           "type": "minecraft:multi_noise",
           "preset": "minecraft:overworld"
