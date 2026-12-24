@@ -35,7 +35,7 @@ public final class SpiralChunkGenerator extends ChunkGenerator {
     private static final int WORLD_HEIGHT = 384;
     private static final double SPIRAL_GROWTH = 14.0;
     private static final double SPIRAL_WIDTH = 34.0;
-    private final String spiralType;
+    private final String spiralType;\n\n    public String getSpiralType() {\n        return this.spiralType;\n    }
 
     public SpiralChunkGenerator(BiomeSource biomeSource, String spiralType) {
         super(biomeSource);
