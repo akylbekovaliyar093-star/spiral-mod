@@ -54,7 +54,7 @@ public final class SpiralPresetScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.fill(0, 0, this.width, this.height, 0xC0101010);
         graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 76, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
                 Component.literal("Выбери форму суши и океана:"), this.width / 2,
