@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Spiral World resources and world preset",
+    "min_format": [
+      94,
+      1
+    ],
+    "max_format": [
+      94,
+      1
+    ]
+  }
+}
