@@ -6,11 +6,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.WorldDimensions;
 
 public final class SpiralPresetScreen extends Screen {
     private final CreateWorldScreen parent;
@@ -21,12 +18,10 @@ public final class SpiralPresetScreen extends Screen {
         super(Component.literal("Настройка спирального мира"));
         this.parent = parent;
         this.context = context;
-        this.selectedType = context.selectedDimensions().overworld()
-                .map(LevelStem::generator)
-                .filter(SpiralChunkGenerator.class::isInstance)
-                .map(SpiralChunkGenerator.class::cast)
-                .map(SpiralChunkGenerator::getSpiralType)
-                .orElse("rings");
+        var generator = context.selectedDimensions().overworld();
+        this.selectedType = generator instanceof SpiralChunkGenerator spiralGenerator
+                ? spiralGenerator.getSpiralType()
+                : "rings";
     }
 
     @Override
@@ -50,10 +45,7 @@ public final class SpiralPresetScreen extends Screen {
     private void choose(String type) {
         this.selectedType = type;
         parent.getUiState().updateDimensions((registryAccess, dimensions) -> {
-            BiomeSource biomeSource = dimensions.overworld()
-                    .map(LevelStem::generator)
-                    .map(generator -> generator.getBiomeSource())
-                    .orElseThrow();
+            BiomeSource biomeSource = dimensions.overworld().getBiomeSource();
             return dimensions.replaceOverworldGenerator(
                     registryAccess, new SpiralChunkGenerator(biomeSource, type));
         });
