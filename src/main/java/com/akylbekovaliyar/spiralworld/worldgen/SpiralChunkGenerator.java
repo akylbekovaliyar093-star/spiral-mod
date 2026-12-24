@@ -71,31 +71,41 @@ public final class SpiralChunkGenerator extends ChunkGenerator {
         return broad + hills + detail;
     }
 
-    private boolean isLand(int x, int z) {
-        double distance;
+    private double signedCoastDistance(int x, int z) {
         if ("spiral".equals(spiralType)) {
-            distance = spiralDistance(x, z);
-            return distance < SPIRAL_WIDTH;
+            return SPIRAL_WIDTH - spiralDistance(x, z);
         }
-
         double radius = Math.sqrt((double) x * x + (double) z * z);
         double ringPhase = Math.abs((radius + 24.0) % 150.0 - 75.0);
-        return ringPhase < 29.0 && radius < 2600.0;
+        return 29.0 - ringPhase;
+    }
+
+    private boolean isLand(int x, int z) {
+        return signedCoastDistance(x, z) >= 0.0;
+    }
+
+    private double smoothStep(double value) {
+        double t = Math.max(0.0, Math.min(1.0, value));
+        return t * t * (3.0 - 2.0 * t);
     }
 
     private int surfaceHeight(int x, int z) {
+        double coast = signedCoastDistance(x, z);
         double noise = terrainNoise(x, z);
-        if (isLand(x, z)) {
-            double distanceToCoast = "spiral".equals(spiralType)
-                ? spiralDistance(x, z) : Math.abs(Math.abs((Math.sqrt((double)x*x + (double)z*z) + 24.0) % 150.0 - 75.0));
-            double inland = Math.min(1.0, Math.max(0.0, (distanceToCoast - 5.0) / 24.0));
-            return (int) Math.round(SEA_LEVEL + 5.0 + inland * 13.0 + noise);
-        }
-        return (int) Math.round(SEA_LEVEL - 19.0 + noise * 0.45);
+        // A broad underwater shelf rises gradually into a sandy beach,
+        // then blends into the normal hilly inland terrain.
+        double shoreline = smoothStep((coast + 16.0) / 28.0);
+        double inland = smoothStep((coast - 3.0) / 29.0);
+        double height = SEA_LEVEL - 15.0 + shoreline * 13.0 + inland * 13.0;
+        height += noise * (0.25 + shoreline * 0.75);
+        return (int) Math.round(height);
     }
 
-    private BlockState surfaceBlock(boolean land, int y, int surface) {
+    private BlockState surfaceBlock(boolean land, int x, int z, int y, int surface) {
+        double coast = signedCoastDistance(x, z);
         if (!land) return Blocks.SAND.defaultBlockState();
+        // Sandy shoreline strip on the land side; grass begins farther inland.
+        if (coast < 9.0 && y >= surface - 2) return Blocks.SAND.defaultBlockState();
         if (y >= surface - 1) return Blocks.GRASS_BLOCK.defaultBlockState();
         if (y >= surface - 4) return Blocks.DIRT.defaultBlockState();
         return y < -8 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState();
@@ -121,7 +131,7 @@ public final class SpiralChunkGenerator extends ChunkGenerator {
                     } else if (y == surface) {
                         state = land ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.SAND.defaultBlockState();
                     } else {
-                        state = surfaceBlock(land, y, surface);
+                        state = surfaceBlock(land, worldX, worldZ, y, surface);
                     }
                     pos.set(worldX, y, worldZ);
                     chunk.setBlockState(pos, state, 0);
@@ -180,7 +190,7 @@ public final class SpiralChunkGenerator extends ChunkGenerator {
             if (y == MIN_Y) state = Blocks.BEDROCK.defaultBlockState();
             else if (y > surface && y <= SEA_LEVEL) state = Blocks.WATER.defaultBlockState();
             else if (y == surface) state = land ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.SAND.defaultBlockState();
-            else state = surfaceBlock(land, y, surface);
+            else state = surfaceBlock(land, x, z, y, surface);
             states[y - minY] = state;
         }
         return new NoiseColumn(minY, states);
