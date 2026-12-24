@@ -3,7 +3,6 @@ package com.akylbekovaliyar.spiralworld;
 import com.akylbekovaliyar.spiralworld.worldgen.SpiralChunkGenerator;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.RegisterEvent;
@@ -15,8 +14,8 @@ public final class SpiralWorld {
     public static final String MOD_ID = "spiralworld";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    public SpiralWorld() {
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::registerWorldgen);
+    public SpiralWorld(FMLJavaModLoadingContext context) {
+        RegisterEvent.getBus(context.getModBusGroup()).addListener(this::registerWorldgen);
         LOGGER.info("Spiral World initialized.");
     }
 
