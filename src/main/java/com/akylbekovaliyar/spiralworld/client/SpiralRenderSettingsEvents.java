@@ -1,6 +1,7 @@
 package com.akylbekovaliyar.spiralworld.client;
 
 import com.akylbekovaliyar.spiralworld.SpiralWorld;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraftforge.api.distmarker.Dist;
@@ -22,7 +23,7 @@ public final class SpiralRenderSettingsEvents {
         int y = screen.height - 52;
         event.addListener(Button.builder(
                 net.minecraft.network.chat.Component.literal("Spiral Render"),
-                button -> screen.getMinecraft().setScreen(new SpiralRenderScreen(screen)))
+                button -> Minecraft.getInstance().setScreen(new SpiralRenderScreen(screen)))
                 .bounds(x, y, 200, 20).build());
     }
 }
